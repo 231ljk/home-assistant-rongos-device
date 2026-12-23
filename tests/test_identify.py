@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from rongos_protocol import identify_device_type
+from protocol import identify_device_type
 
 
 def test_declared_type_is_respected() -> None:
