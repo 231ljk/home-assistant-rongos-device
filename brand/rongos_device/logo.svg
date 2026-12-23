@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-label="融界智家 RongOS Home">
+  <rect x="20" y="30" width="120" height="120" rx="30" fill="#1f8a70"/>
+  <g fill="#ffffff">
+    <circle cx="80" cy="90" r="16"/>
+    <circle cx="52" cy="60" r="10"/>
+    <circle cx="108" cy="60" r="10"/>
+    <circle cx="80" cy="118" r="10"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="9" stroke-linecap="round">
+    <line x1="80" y1="90" x2="52" y2="60"/>
+    <line x1="80" y1="90" x2="108" y2="60"/>
+    <line x1="80" y1="90" x2="80" y2="118"/>
+  </g>
+  <text x="170" y="86" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="44" font-weight="700" fill="#1c2530">融界智家</text>
+  <text x="172" y="126" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="24" fill="#5b6672">RongOS Home</text>
+</svg>

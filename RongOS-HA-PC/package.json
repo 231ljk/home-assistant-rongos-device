@@ -1,0 +1,8 @@
+{
+  "name": "rongos-ha-pc",
+  "version": "1.0.0",
+  "description": "RongOS Home Assistant PC 客户端（全屏 kiosk + 语音助手 + 开机自启）",
+  "main": "src/main.js",
+  "author": "RongOS",
+  "license": "MIT"
+}

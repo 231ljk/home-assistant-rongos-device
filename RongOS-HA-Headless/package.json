@@ -1,0 +1,10 @@
+{
+  "name": "rongos-ha-headless",
+  "version": "2026.1.5",
+  "description": "Home Assistant 无桌面主机守护进程（server / NAS / 网关 / 无显示器设备）",
+  "main": "src/daemon.js",
+  "bin": {
+    "hactl": "src/cli.js"
+  },
+  "license": "MIT"
+}

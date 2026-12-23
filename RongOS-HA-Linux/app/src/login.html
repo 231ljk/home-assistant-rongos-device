@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Home Assistant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ha: #41bdf5;
+        --ha-deep: #03a9f4;
+        --bg: #111111;
+        --surface: #1c1c1c;
+        --line: #2e2e2e;
+        --text: #e1e1e1;
+        --muted: #9b9b9b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; height: 100vh; background: var(--bg); color: var(--text);
+        font: 14px/1.5 Roboto, system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        display: flex; align-items: center; justify-content: center;
+        -webkit-app-region: drag;
+      }
+      .wrap { width: 460px; padding: 8px; }
+      .brand { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 26px; }
+      .brand svg { width: 76px; height: 76px; }
+      h1 { font-size: 21px; margin: 0; font-weight: 400; letter-spacing: .2px; }
+      .sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; text-align: center; }
+      .card {
+        background: var(--surface); border-radius: 12px; padding: 24px 22px;
+        -webkit-app-region: no-drag; box-shadow: 0 2px 12px rgba(0,0,0,.5);
+      }
+      label { display: block; font-size: 12.5px; color: var(--muted); margin: 14px 0 6px; }
+      label:first-of-type { margin-top: 0; }
+      input[type="text"], input[type="password"] {
+        width: 100%; padding: 12px 13px; border-radius: 8px;
+        border: 1px solid var(--line); background: #111; color: var(--text);
+        font-size: 14px; outline: none; transition: border-color .15s;
+      }
+      input:focus { border-color: var(--ha); }
+      .row { display: flex; gap: 12px; }
+      .row > div { flex: 1; }
+      .check { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+      .check input { accent-color: var(--ha); }
+      button {
+        width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 8px;
+        background: var(--ha); color: #06222e; font-size: 14px; font-weight: 600;
+        letter-spacing: .4px; cursor: pointer;
+      }
+      button:hover { background: #5fc9f8; }
+      button:disabled { opacity: .6; cursor: default; }
+      .msg { margin-top: 12px; font-size: 12.5px; min-height: 17px; color: #ff7a7a; }
+      .hint { margin-top: 16px; color: #6d6d6d; font-size: 11.5px; line-height: 1.75; text-align: center; }
+      code { background: #111; padding: 1px 5px; border-radius: 4px; color: #9fd8ef; }
+      .found { margin-top: 4px; }
+      .found .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .found .head span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+      .found .list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-height: 132px; overflow: auto; }
+      .found .item {
+        display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 8px;
+        border: 1px solid var(--line); background: #141414; cursor: pointer; font-size: 13px;
+      }
+      .found .item:hover { border-color: var(--ha); }
+      .found .item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .found .item .url { color: var(--muted); font-size: 11.5px; }
+      .found .item .badge { font-size: 10.5px; color: #8fd6ef; background: #17313c; border-radius: 4px; padding: 1px 5px; }
+      .link { color: var(--ha); font-size: 12px; cursor: pointer; background: none; border: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#41bdf5" d="M12 2.2 3.1 8.6c-.6.4-.9 1-.9 1.7v10.2c0 .8.6 1.4 1.4 1.4h5.1c.8 0 1.4-.6 1.4-1.4v-4.3c0-.8.6-1.4 1.4-1.4h1c.8 0 1.4.6 1.4 1.4v4.3c0 .8.6 1.4 1.4 1.4h5.1c.8 0 1.4-.6 1.4-1.4V10.3c0-.7-.3-1.3-.9-1.7L12 2.2Z"/>
+          <circle cx="12" cy="6.6" r="1.45" fill="#111111"/>
+        </svg>
+        <div>
+          <h1>Home Assistant</h1>
+          <div class="sub">桌面全屏客户端 · 服务器地址 + 用户名 + 密码</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>服务器地址</label>
+        <input id="server" type="text" placeholder="http://homeassistant.local:8123" autocomplete="off" spellcheck="false" />
+
+        <div class="found">
+          <div class="head">
+            <span id="scanState">正在扫描局域网里的 Home Assistant…</span>
+            <button class="link" id="rescan">重新扫描</button>
+          </div>
+          <div class="list" id="foundList"></div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>用户名</label>
+            <input id="username" type="text" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label>密码</label>
+            <input id="password" type="password" />
+          </div>
+        </div>
+
+        <label>设备接入密钥（可选 · 留空即自动配对，一般无需填写）</label>
+        <input id="webhook" type="text" placeholder="留空：登录后自动识别设备并接入" autocomplete="off" spellcheck="false" />
+
+        <label class="check">
+          <input id="autostart" type="checkbox" checked />
+          <span>开机自动启动（作为桌面常驻面板）</span>
+        </label>
+
+        <button id="go">登录</button>
+        <div class="msg" id="msg"></div>
+
+        <div class="hint">
+          进入后 <code>Alt + Space</code> 唤起语音助手 · <code>F11</code> 全屏 · <code>Ctrl + R</code> 重载 · <code>F2</code> 重新登录
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const msg = $('msg');
+      const go = $('go');
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('message')) msg.textContent = params.get('message');
+      $('server').value = localStorage.getItem('lastServer') || '';
+      $('username').value = localStorage.getItem('lastUser') || '';
+      $('webhook').value = localStorage.getItem('lastWebhook') || '';
+      if (!$('server').value && window.rongos && window.rongos.defaults) {
+        window.rongos.defaults().then((d) => {
+          if (d && d.server && !$('server').value) {
+            $('server').value = d.server;
+            if (d.username) $('username').value = d.username;
+          }
+        });
+      }
+
+      async function submit() {
+        msg.textContent = '';
+        const server = $('server').value.trim();
+        const username = $('username').value.trim();
+        const password = $('password').value;
+        if (!server || !username || !password) {
+          msg.textContent = '请填写服务器地址、用户名和密码';
+          return;
+        }
+        go.disabled = true;
+        go.textContent = '正在连接…';
+        const res = await window.rongos.login({
+          server,
+          username,
+          password,
+          autostart: $('autostart').checked,
+          webhookId: $('webhook').value.trim(),
+        });
+        if (!res || !res.ok) {
+          msg.textContent = (res && res.error) || '登录失败';
+          go.disabled = false;
+          go.textContent = '登录';
+          return;
+        }
+        localStorage.setItem('lastServer', server);
+        localStorage.setItem('lastUser', username);
+        localStorage.setItem('lastWebhook', $('webhook').value.trim());
+      }
+
+      // ---------------------------------------------------------------- 自动发现
+      const list = $('foundList');
+      const scanState = $('scanState');
+      let scanning = false;
+
+      function badge(src) {
+        return { docker: '本机容器', local: '本机', mdns: '局域网广播', sweep: '网段扫描', manual: '手动' }[src] || '';
+      }
+
+      function renderFound(items) {
+        list.innerHTML = '';
+        if (!items.length) {
+          list.innerHTML = '<div style="color:#6d6d6d;font-size:12px;padding:4px 2px">没扫到。手动填地址也可以，常见的是 http://homeassistant.local:8123</div>';
+          return;
+        }
+        for (const it of items) {
+          const el = document.createElement('div');
+          el.className = 'item';
+          el.innerHTML = `<span class="name">${it.name || 'Home Assistant'}${it.version ? ' <span style="color:#6d6d6d">' + it.version + '</span>' : ''}</span>
+            <span class="badge">${badge(it.source)}</span>
+            <span class="url">${it.url.replace(/^https?:\/\//, '')}</span>`;
+          el.addEventListener('click', () => {
+            $('server').value = it.url;
+            msg.textContent = '';
+            $('username').focus();
+          });
+          list.appendChild(el);
+        }
+      }
+
+      async function scan() {
+        if (scanning || !window.rongos || !window.rongos.scan) return;
+        scanning = true;
+        scanState.textContent = '正在扫描局域网里的 Home Assistant…';
+        const off = window.rongos.onScanProgress((p) => {
+          if (p.phase === 'sweep') scanState.textContent = `正在扫描网段 ${p.subnet || ''} (${p.done}/${p.total})`;
+          else if (p.phase === 'verify') scanState.textContent = `正在确认设备 (${p.done}/${p.total})`;
+          else if (p.phase === 'mdns') scanState.textContent = '正在用 mDNS 搜索…';
+        });
+        const res = await window.rongos.scan({ deep: true });
+        off && off();
+        scanning = false;
+        if (!res || !res.ok) {
+          scanState.textContent = '扫描失败：' + ((res && res.error) || '未知错误');
+          return;
+        }
+        scanState.textContent = res.list.length ? `找到 ${res.list.length} 个` : '没扫到，可手动填写';
+        renderFound(res.list);
+        if (res.list.length === 1 && !$('server').value) {
+          $('server').value = res.list[0].url;
+          $('username').focus();
+        }
+      }
+
+      $('rescan').addEventListener('click', scan);
+      setTimeout(scan, 350);
+
+      go.addEventListener('click', submit);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+      $('server').focus();
+    </script>
+  </body>
+</html>

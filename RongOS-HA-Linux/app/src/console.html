@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>控制台 · Home Assistant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ha: #41bdf5;
+        --bg: #111214;
+        --panel: #181a1d;
+        --card: #1f2226;
+        --line: #2b2f34;
+        --text: #e7e9ec;
+        --muted: #9aa3ad;
+        --ok: #4cc38a;
+        --warn: #f2b45c;
+        --bad: #ff6b6b;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text);
+        font: 13.5px/1.55 Roboto, system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        display: grid; grid-template-columns: 196px 1fr; grid-template-rows: 48px 1fr;
+      }
+      header {
+        grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+        padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+        -webkit-app-region: drag;
+      }
+      header .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+      header .dot.on { background: var(--ok); }
+      header h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .3px; }
+      header .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+      header button { -webkit-app-region: no-drag; }
+      nav { border-right: 1px solid var(--line); background: var(--panel); padding: 10px 8px; }
+      nav button {
+        display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 2px;
+        background: transparent; border: 0; border-radius: 8px; color: var(--muted);
+        font-size: 13px; cursor: pointer;
+      }
+      nav button:hover { background: #22262b; color: var(--text); }
+      nav button.active { background: #23303a; color: var(--ha); font-weight: 600; }
+      main { overflow: auto; padding: 18px 20px 40px; }
+      h2 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+      .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 14px; }
+      .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+      .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+      .stat b { display: block; font-size: 22px; font-weight: 600; letter-spacing: .5px; }
+      .stat span { color: var(--muted); font-size: 12px; }
+      input[type="text"], input[type="search"], textarea, select {
+        background: #14161a; border: 1px solid var(--line); color: var(--text);
+        border-radius: 8px; padding: 9px 11px; font-size: 13px; outline: none; width: 100%;
+        font-family: inherit;
+      }
+      input:focus, textarea:focus, select:focus { border-color: var(--ha); }
+      textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
+      .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+      .toolbar > * { flex: none; }
+      .toolbar input[type="search"] { flex: 1; }
+      button.btn {
+        background: var(--ha); color: #06222e; border: 0; border-radius: 8px;
+        padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      }
+      button.btn.ghost { background: #24282d; color: var(--text); }
+      button.btn:disabled { opacity: .55; cursor: default; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--bg); }
+      tr:hover td { background: #191c20; }
+      .tag { display: inline-block; padding: 0 6px; border-radius: 5px; background: #23303a; color: #8fd6f7; font-size: 11px; }
+      .state { color: var(--ok); }
+      .muted { color: var(--muted); }
+      .err { color: var(--bad); }
+      .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        background: #24282d; border: 1px solid var(--line); color: var(--text);
+        border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
+      }
+      .chip:hover { border-color: var(--ha); color: var(--ha); }
+      pre { background: #14161a; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; max-height: 260px; margin: 8px 0 0; }
+      .toast {
+        position: fixed; right: 18px; bottom: 18px; background: #22262b; border: 1px solid var(--line);
+        border-left: 3px solid var(--ok); border-radius: 8px; padding: 10px 14px; max-width: 420px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; transform: translateY(8px);
+        transition: all .18s; pointer-events: none; font-size: 13px;
+      }
+      .toast.show { opacity: 1; transform: none; }
+      .toast.bad { border-left-color: var(--bad); }
+      .hint { color: var(--muted); font-size: 12px; }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="dot" id="dot"></span>
+      <h1>控制台</h1>
+      <span class="meta" id="meta">连接中…</span>
+      <button class="btn ghost" id="openPanel">回到面板</button>
+    </header>
+
+    <nav>
+      <button data-view="overview" class="active">概览</button>
+      <button data-view="entities">实体</button>
+      <button data-view="services">服务调用</button>
+      <button data-view="quick">脚本 / 场景</button>
+      <button data-view="template">模板</button>
+      <button data-view="history">历史</button>
+      <button data-view="boundary">能力边界</button>
+    </nav>
+
+    <main id="main"></main>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const main = $('#main');
+      const toast = (text, bad) => {
+        const t = $('#toast');
+        t.textContent = text;
+        t.className = 'toast show' + (bad ? ' bad' : '');
+        clearTimeout(t._t);
+        t._t = setTimeout(() => (t.className = 'toast'), 3200);
+      };
+
+      let STATE = { entities: [], registry: {}, view: 'overview' };
+
+      document.querySelectorAll('nav button').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('nav button').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          STATE.view = b.dataset.view;
+          render();
+        });
+      });
+      $('#openPanel').addEventListener('click', () => window.ctl.openPanel());
+
+      async function loadBase() {
+        try {
+          const [states, registry] = await Promise.all([window.ctl.states(), window.ctl.registry().catch(() => ({}))]);
+          STATE.entities = states || [];
+          STATE.registry = registry || {};
+          $('#dot').classList.add('on');
+        } catch (e) {
+          $('#meta').textContent = '连不上：' + e.message;
+        }
+      }
+
+      // ---------------------------------------------------------------- 概览
+      async function viewOverview() {
+        const o = await window.ctl.overview();
+        $('#meta').textContent = `HA ${o.version || ''} · ${o.location || ''} · ${o.stateCount} 个实体`;
+        const domains = Object.entries(o.byDomain || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
+        main.innerHTML = `
+          <h2>概览</h2>
+          <div class="sub">直接读 HA 的实时状态，不经过面板，能拿到面板上不显示的字段。</div>
+          <div class="grid">
+            <div class="stat"><b>${o.stateCount}</b><span>实体总数</span></div>
+            <div class="stat"><b>${Object.keys(o.byDomain || {}).length}</b><span>域（设备类型）</span></div>
+            <div class="stat"><b>${o.version || '-'}</b><span>HA 版本</span></div>
+            <div class="stat"><b>${o.timezone || '-'}</b><span>时区</span></div>
+          </div>
+          <h2 style="margin-top:22px">设备类型分布</h2>
+          <div class="chips">${domains
+            .map(([d, n]) => `<span class="chip" data-domain="${d}">${d} · ${n}</span>`)
+            .join('')}</div>`;
+        main.querySelectorAll('.chip').forEach((c) =>
+          c.addEventListener('click', () => {
+            STATE.filter = c.dataset.domain;
+            document.querySelector('nav button[data-view="entities"]').click();
+          }),
+        );
+      }
+
+      // ---------------------------------------------------------------- 实体
+      async function viewEntities() {
+        if (!STATE.entities.length) await loadBase();
+        const filter = (STATE.filter || '').toLowerCase();
+        const list = STATE.entities.filter(
+          (e) =>
+            (!filter || e.domain === filter) &&
+            (!STATE.search || (e.name + ' ' + e.entity_id).toLowerCase().includes(STATE.search)),
+        );
+        const domains = [...new Set(STATE.entities.map((e) => e.domain))].sort();
+        main.innerHTML = `
+          <h2>实体</h2>
+          <div class="sub">${STATE.entities.length} 个实体，含房间归属与属性；点一行展开原始属性。</div>
+          <div class="toolbar">
+            <input type="search" id="q" placeholder="搜名字或 entity_id" value="${STATE.search || ''}" />
+            <select id="df" style="max-width:180px">
+              <option value="">全部类型</option>
+              ${domains.map((d) => `<option value="${d}" ${filter === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </div>
+          <table><thead><tr><th style="width:34%">名称</th><th>状态</th><th>房间 / 设备</th><th style="width:26%">entity_id</th></tr></thead>
+          <tbody>${list
+            .slice(0, 800)
+            .map((e) => {
+              const r = STATE.registry[e.entity_id] || {};
+              return `<tr data-id="${e.entity_id}">
+                <td>${esc(e.name)}</td>
+                <td class="state">${esc(e.state)}${e.unit ? ' <span class="muted">' + esc(e.unit) + '</span>' : ''}</td>
+                <td class="muted">${esc(r.area || '')}${r.device ? ' · ' + esc(r.device) : ''}</td>
+                <td><span class="tag">${e.entity_id}</span></td>
+              </tr>`;
+            })
+            .join('')}</tbody></table>
+          <div class="hint" style="margin-top:10px">${list.length > 800 ? '仅显示前 800 条，用搜索缩小范围。' : ''}</div>`;
+        $('#q').addEventListener('input', (ev) => {
+          STATE.search = ev.target.value.trim().toLowerCase();
+          viewEntities();
+        });
+        $('#df').addEventListener('change', (ev) => {
+          STATE.filter = ev.target.value;
+          viewEntities();
+        });
+        main.querySelectorAll('tbody tr').forEach((tr) =>
+          tr.addEventListener('click', () => {
+            const e = STATE.entities.find((x) => x.entity_id === tr.dataset.id);
+            if (e) showEntity(e);
+          }),
+        );
+      }
+
+      function showEntity(e) {
+        const attrs = JSON.stringify(e.attributes, null, 2);
+        const box = document.createElement('div');
+        box.className = 'box';
+        box.innerHTML = `<b>${esc(e.name)}</b> <span class="tag">${e.entity_id}</span>
+          <div class="hint" style="margin:6px 0">状态 ${esc(e.state)} · 更新 ${new Date(e.last_changed).toLocaleString()}</div>
+          <pre>${esc(attrs)}</pre>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn ghost" id="his">看 24 小时历史</button>
+            <button class="btn ghost" id="close">收起</button>
+          </div>`;
+        main.insertBefore(box, main.children[2] || null);
+        box.querySelector('#close').onclick = () => box.remove();
+        box.querySelector('#his').onclick = () => {
+          STATE.historyFor = e.entity_id;
+          document.querySelector('nav button[data-view="history"]').click();
+        };
+      }
+
+      // ---------------------------------------------------------------- 服务
+      async function viewServices() {
+        const groups = STATE.services || (STATE.services = await window.ctl.services());
+        const dom = STATE.svcDomain || (groups[0] && groups[0].domain) || 'light';
+        const group = groups.find((g) => g.domain === dom);
+        main.innerHTML = `
+          <h2>服务调用</h2>
+          <div class="sub">直接下发到 HA 的服务总线。可以带任意参数（JSON），例如亮度、色温、目标实体。</div>
+          <div class="toolbar">
+            <select id="dom" style="max-width:200px">
+              ${groups.map((g) => `<option ${g.domain === dom ? 'selected' : ''}>${g.domain}</option>`).join('')}
+            </select>
+            <select id="svc" style="max-width:260px">
+              ${(group ? group.services : [])
+                .map((s) => `<option value="${s.service}">${s.name || s.service}${s.description ? ' · ' + s.description.slice(0, 24) : ''}</option>`)
+                .join('')}
+            </select>
+            <button class="btn" id="run">执行</button>
+          </div>
+          <div class="row2">
+            <div>
+              <div class="hint">参数（JSON，可留空）</div>
+              <textarea id="data">{
+  "entity_id": "light.living_room"
+}</textarea>
+            </div>
+            <div>
+              <div class="hint">返回</div>
+              <pre id="out">（还没有执行）</pre>
+            </div>
+          </div>`;
+        $('#dom').addEventListener('change', (ev) => {
+          STATE.svcDomain = ev.target.value;
+          viewServices();
+        });
+        $('#run').addEventListener('click', async () => {
+          const domain = $('#dom').value;
+          const service = $('#svc').value;
+          let data = {};
+          const raw = $('#data').value.trim();
+          if (raw) {
+            try {
+              data = JSON.parse(raw);
+            } catch (e) {
+              $('#out').textContent = 'JSON 格式不对：' + e.message;
+              return;
+            }
+          }
+          $('#run').disabled = true;
+          try {
+            const res = await window.ctl.call(domain, service, data);
+            $('#out').textContent = `已下发 ${domain}.${service}，影响 ${res.affected} 个实体\n` + JSON.stringify(res.result, null, 2).slice(0, 1200);
+            toast('已执行 ' + domain + '.' + service);
+          } catch (e) {
+            $('#out').textContent = '失败：' + e.message;
+            toast(e.message, true);
+          } finally {
+            $('#run').disabled = false;
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------- 快捷
+      async function viewQuick() {
+        const s = STATE.quick || (STATE.quick = await window.ctl.shortcuts());
+        const block = (title, items, kind) => `
+          <h2 style="margin-top:18px">${title} <span class="muted" style="font-size:12px;font-weight:400">${items.length}</span></h2>
+          <div class="chips">${
+            items.length
+              ? items
+                  .map(
+                    (i) =>
+                      `<span class="chip" data-kind="${kind}" data-id="${i.entity_id}">${esc(i.name)}${
+                        kind === 'automation' ? ' · ' + (i.state === 'on' ? '已启用' : '已停用') : ''
+                      }</span>`,
+                  )
+                  .join('')
+              : '<span class="hint">没有</span>'
+          }</div>`;
+        main.innerHTML = `
+          <h2>脚本 / 场景 / 自动化</h2>
+          <div class="sub">点一下立刻执行，不用翻面板找按钮。</div>
+          ${block('脚本', s.scripts, 'script')}
+          ${block('场景', s.scenes, 'scene')}
+          ${block('自动化', s.automations, 'automation')}`;
+        main.querySelectorAll('.chip').forEach((c) =>
+          c.addEventListener('click', async () => {
+            const id = c.dataset.id;
+            const kind = c.dataset.kind;
+            c.style.opacity = '.5';
+            try {
+              if (kind === 'script') await window.ctl.call('script', 'turn_on', { entity_id: id });
+              else if (kind === 'scene') await window.ctl.call('scene', 'turn_on', { entity_id: id });
+              else {
+                const on = !c.textContent.includes('已启用');
+                await window.ctl.call('automation', on ? 'turn_on' : 'turn_off', { entity_id: id });
+              }
+              toast('已执行 ' + id);
+              STATE.quick = null;
+              setTimeout(viewQuick, 400);
+            } catch (e) {
+              toast(e.message, true);
+            } finally {
+              c.style.opacity = '1';
+            }
+          }),
+        );
+      }
+
+      // ---------------------------------------------------------------- 模板
+      async function viewTemplate() {
+        main.innerHTML = `
+          <h2>模板</h2>
+          <div class="sub">HA 的 Jinja2 模板，只读计算，不会改动任何设备。可用来查统计、算平均、格式化状态。</div>
+          <textarea id="tpl">{{ states('sensor.xxx') }} · {{ now().strftime('%H:%M') }}</textarea>
+          <div class="toolbar" style="margin-top:10px"><button class="btn" id="go">渲染</button></div>
+          <pre id="out">（还没有渲染）</pre>`;
+        $('#go').addEventListener('click', async () => {
+          try {
+            $('#out').textContent = await window.ctl.template($('#tpl').value);
+          } catch (e) {
+            $('#out').textContent = '失败：' + e.message;
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------- 历史
+      async function viewHistory() {
+        const id = STATE.historyFor || (STATE.entities[0] && STATE.entities[0].entity_id) || '';
+        main.innerHTML = `
+          <h2>历史</h2>
+          <div class="sub">取某个实体过去 24 小时的原始变化点，用来核对自动化到底有没有生效。</div>
+          <div class="toolbar">
+            <input type="text" id="eid" value="${id}" placeholder="sensor.xxx" />
+            <button class="btn" id="go">查询</button>
+          </div>
+          <pre id="out">（还没有查询）</pre>`;
+        $('#go').addEventListener('click', async () => {
+          try {
+            $('#out').textContent = '查询中…';
+            const rows = await window.ctl.history($('#eid').value.trim(), 24);
+            $('#out').textContent = rows.length
+              ? rows.map((r) => `${new Date(r.t).toLocaleString()}  ${r.v}`).join('\n')
+              : '这个时间段没有记录';
+          } catch (e) {
+            $('#out').textContent = '失败：' + e.message;
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------- 边界
+      function viewBoundary() {
+        main.innerHTML = `
+          <h2>能力边界</h2>
+          <div class="sub">这里写清楚哪些能控制、哪些明确不给控制，避免误以为能越权。</div>
+          <div class="box">
+            <b>可以控制</b>
+            <div class="hint" style="margin-top:6px">
+              灯 / 开关 / 风扇 / 空调 / 窗帘 / 媒体播放 / 扫地机 / 加湿器 / 门锁 / 摄像头 /
+              按钮 / 数值 / 下拉 / 文本输入 / 计数器 / 定时器 / 场景 / 脚本 / 自动化 / 通知 / 日历 / 待办
+            </div>
+          </div>
+          <div class="box">
+            <b>明确不开放（主机级）</b>
+            <div class="hint" style="margin-top:6px">
+              shell_command · command_line · python_script · pyscript · rest_command ·
+              hassio.* / host.* / supervisor.*（加载项、宿主机关机重启）·
+              homeassistant.restart / homeassistant.stop · recorder.purge
+            </div>
+            <div class="hint" style="margin-top:8px">
+              这些要么能在运行 HA 的那台机器上执行任意命令，要么会把整个系统重启/清库。
+              控制台在发请求之前就拦掉，不会“先发出去再说”。
+            </div>
+          </div>
+          <div class="box">
+            <b>关于这台电脑</b>
+            <div class="hint" style="margin-top:6px">
+              控制台不执行任何本机命令，也没有引入能执行命令的模块。
+              本机状态上报（CPU/内存/磁盘）走的是只读采集，锁屏/音量这类动作只在你于 HA 里主动发命令时才发生。
+            </div>
+          </div>`;
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      }
+
+      async function render() {
+        try {
+          if (STATE.view === 'overview') await viewOverview();
+          else if (STATE.view === 'entities') await viewEntities();
+          else if (STATE.view === 'services') await viewServices();
+          else if (STATE.view === 'quick') await viewQuick();
+          else if (STATE.view === 'template') await viewTemplate();
+          else if (STATE.view === 'history') await viewHistory();
+          else viewBoundary();
+        } catch (e) {
+          main.innerHTML = `<h2 class="err">出错了</h2><div class="sub">${esc(e.message)}</div>`;
+        }
+      }
+
+      render();
+    </script>
+  </body>
+</html>

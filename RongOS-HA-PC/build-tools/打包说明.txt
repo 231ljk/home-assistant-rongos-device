@@ -1,0 +1,5 @@
+Windows 便携版打包（Linux/macOS 上执行也需要 Node 仅用于解压，不需要 wine）：
+1. 下载 electron-v39.8.10-win32-x64.zip
+2. 解压后得到 electron.exe 等文件，重命名 electron.exe 为 RongOS-HA.exe
+3. 把本项目的 src/ 和 package.json 复制到 resources/app/
+4. 整个目录压缩分发；双击 RongOS-HA.exe 运行

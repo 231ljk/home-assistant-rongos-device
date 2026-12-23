@@ -1,0 +1,10 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#111111" },
+    { "name": "ha_blue", "value": "#41BDF5" },
+    { "name": "page_bg", "value": "#111111" },
+    { "name": "card_bg", "value": "#1C1C1C" },
+    { "name": "text_main", "value": "#E1E1E1" },
+    { "name": "text_sub", "value": "#9B9B9B" }
+  ]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="RongOS Device icon">
+  <rect x="112" y="112" width="800" height="800" rx="200" fill="currentColor"/>
+  <g fill="#ffffff">
+    <circle cx="512" cy="512" r="72"/>
+    <circle cx="330" cy="330" r="48"/>
+    <circle cx="694" cy="330" r="48"/>
+    <circle cx="512" cy="700" r="48"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="44" stroke-linecap="round">
+    <line x1="512" y1="512" x2="330" y2="330"/>
+    <line x1="512" y1="512" x2="694" y2="330"/>
+    <line x1="512" y1="512" x2="512" y2="700"/>
+  </g>
+</svg>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>RongOS · Home Assistant</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --card: #131a22;
+        --line: #223040;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #3b82f6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(1200px 600px at 50% -10%, #16283d 0%, var(--bg) 60%);
+        color: var(--text);
+        font: 14px/1.5 system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-app-region: drag;
+      }
+      .wrap { width: 720px; padding: 8px; }
+      .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+      .logo {
+        width: 42px; height: 42px; border-radius: 12px;
+        background: linear-gradient(135deg, #3b82f6, #22d3ee);
+        display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #04121f;
+      }
+      h1 { font-size: 20px; margin: 0; font-weight: 650; letter-spacing: .3px; }
+      .sub { color: var(--muted); font-size: 12.5px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+        padding: 26px 28px; -webkit-app-region: no-drag;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+      }
+      label { display: block; font-size: 12.5px; color: var(--muted); margin: 16px 0 6px; }
+      label:first-of-type { margin-top: 0; }
+      input[type="text"], input[type="password"] {
+        width: 100%; padding: 12px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: #0d141b; color: var(--text);
+        font-size: 14px; outline: none;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, .18); }
+      .row { display: flex; gap: 14px; }
+      .row > div { flex: 1; }
+      .check { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--muted); font-size: 13px; }
+      button {
+        width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 10px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+        font-size: 15px; font-weight: 600; cursor: pointer;
+      }
+      button:disabled { opacity: .6; cursor: default; }
+      .msg { margin-top: 14px; font-size: 13px; min-height: 18px; color: #f87171; }
+      .hint { margin-top: 18px; color: #55606b; font-size: 12px; line-height: 1.7; }
+      code { background: #0d141b; padding: 1px 6px; border-radius: 5px; color: #93c5fd; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">R</div>
+        <div>
+          <h1>RongOS · Home Assistant</h1>
+          <div class="sub">电脑全屏客户端 · 和手机版一样：服务器地址 + 用户名 + 密码</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Home Assistant 地址</label>
+        <input id="server" type="text" placeholder="http://192.168.1.10:8123" autocomplete="off" />
+
+        <div class="row">
+          <div>
+            <label>用户名</label>
+            <input id="username" type="text" autocomplete="off" />
+          </div>
+          <div>
+            <label>密码</label>
+            <input id="password" type="password" />
+          </div>
+        </div>
+
+        <div class="check">
+          <input id="autostart" type="checkbox" checked />
+          <span>开机自动启动（当作电脑上的常驻面板）</span>
+        </div>
+
+        <button id="go">进入面板</button>
+        <div class="msg" id="msg"></div>
+
+        <div class="hint">
+          进入后按 <code>Alt + Space</code> 唤起语音助手，<code>F11</code> 切换全屏，<code>Ctrl + R</code> 重载，<code>F2</code> 重新登录。
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const msg = $('msg');
+      const go = $('go');
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('message')) msg.textContent = params.get('message');
+      $('server').value = localStorage.getItem('lastServer') || '';
+
+      async function submit() {
+        msg.textContent = '';
+        const server = $('server').value.trim();
+        const username = $('username').value.trim();
+        const password = $('password').value;
+        if (!server || !username || !password) {
+          msg.textContent = '三项都要填：地址、用户名、密码';
+          return;
+        }
+        go.disabled = true;
+        go.textContent = '正在连接…';
+        const res = await window.rongos.login({
+          server,
+          username,
+          password,
+          autostart: $('autostart').checked,
+        });
+        if (!res.ok) {
+          msg.textContent = res.error || '登录失败';
+          go.disabled = false;
+          go.textContent = '进入面板';
+          return;
+        }
+        localStorage.setItem('lastServer', server);
+      }
+
+      go.addEventListener('click', submit);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+      $('server').focus();
+    </script>
+  </body>
+</html>

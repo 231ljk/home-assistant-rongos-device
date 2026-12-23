@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.rongos.homeassistant",
+    "vendor": "RongOS",
+    "versionCode": 1000000,
+    "versionName": "2026.1.2",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

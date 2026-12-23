@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "app_name", "value": "Home Assistant" },
+    { "name": "module_desc", "value": "Home Assistant 鸿蒙客户端" },
+    { "name": "mic_reason", "value": "用于语音助手，把你说的话直接送到家里的 Home Assistant" }
+  ]
+}

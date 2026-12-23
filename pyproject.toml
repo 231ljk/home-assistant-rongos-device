@@ -1,0 +1,19 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = [
+    "_旧版本-*",
+    "_已废弃-*",
+    "**/*.apk",
+    "**/*.deb",
+    "**/*.run",
+    "**/*.zip",
+    "**/*.tar.gz",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
