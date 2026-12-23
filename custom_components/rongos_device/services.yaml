@@ -1,0 +1,22 @@
+send_command:
+  name: 发送命令到融界设备
+  description: 向已配对的融界（RongOS）客户端设备下发一条命令，由客户端长连接订阅后执行。
+  fields:
+    device_id:
+      name: 设备 ID
+      description: 已配对设备的标识符（device_id）。
+      required: true
+      selector:
+        text:
+    action:
+      name: 动作
+      description: 允许的动作，例如 home、back、volume_up、volume_down、mute、power、screenshot、notify。
+      required: true
+      selector:
+        text:
+    data:
+      name: 附加数据
+      description: 可选的命令附加载荷（键值对）。
+      required: false
+      selector:
+        object:

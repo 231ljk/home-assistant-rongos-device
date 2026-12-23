@@ -43,7 +43,7 @@ def draw_logo() -> Image.Image:
 
 def main() -> None:
     root = Path(r"C:\Users\86182\.doubao\lark-chats\2026-12-23\new-chat-1\rongos-home-assistant")
-    icon = draw_icon()
+    icon = draw_icon().resize((256, 256), Image.LANCZOS)
     logo = draw_logo()
 
     targets = [
@@ -54,7 +54,7 @@ def main() -> None:
         t.mkdir(parents=True, exist_ok=True)
         icon.save(t / "icon.png")
         logo.save(t / "logo.png")
-        print("wrote", t / "icon.png")
+        print("wrote", t / "icon.png", icon.size, "logo.png", logo.size)
 
 
 if __name__ == "__main__":
