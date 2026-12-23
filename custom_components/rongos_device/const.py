@@ -1,12 +1,12 @@
 """常量与实体定义。
 
-设备类型与动作白名单来自独立协议库 ``rongos_protocol``（可单独发 PyPI），
+设备类型与动作白名单来自集成内联协议子包 ``.protocol``，
 本模块只保留 Home Assistant 集成层专属的实体元数据。
 """
 
 from __future__ import annotations
 
-from rongos_protocol import (  # noqa: F401  re-exported for platforms
+from .protocol import (  # noqa: F401  re-exported for platforms
     ACTION_LABELS,
     DEFAULT_ACTIONS,
     DEVICE_ACTIONS,
