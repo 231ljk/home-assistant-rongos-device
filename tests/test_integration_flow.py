@@ -1,12 +1,12 @@
 """集成层流程测试：用轻量 mock 复刻 webhook 与自动登记两条入口的合并/派发。
 
-云端不安装 Home Assistant 运行时，这里只验证集成依赖的协议库编排逻辑：
+云端不安装 Home Assistant 运行时，这里只验证集成依赖的协议子包编排逻辑：
 两条入口共用同一存储合并，新设备与更新事件按约定派发，响应动作表与类型一致。
 """
 
 from __future__ import annotations
 
-from rongos_protocol import allowed_actions, merge_into, registration_response
+from protocol import allowed_actions, merge_into, registration_response
 
 DOMAIN = "rongos_device"
 
