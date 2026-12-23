@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rongos_protocol import (
+from protocol import (
     ACTION_LABELS,
     DEFAULT_ACTIONS,
     DEVICE_ACTIONS,
