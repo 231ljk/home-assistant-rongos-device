@@ -7,7 +7,7 @@
 * 不依赖 mobile_app、不依赖 MQTT、不依赖云；
 * 命令由集成发出 `rongos_command` 事件，客户端长连接订阅后执行；
 * 所有上报都带 device_id，同一台机器重装后只要 device_id 不变就是同一台设备；
-* 画像规范化、类型识别与动作白名单由独立协议库 ``rongos_protocol`` 提供。
+* 画像规范化、类型识别与动作白名单由内联协议子包 ``.protocol`` 提供。
 """
 
 from __future__ import annotations
@@ -23,11 +23,6 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
-from rongos_protocol import (
-    allowed_actions,
-    merge_into,
-    registration_response,
-)
 
 from .const import (
     ATTR_DATA,
@@ -39,6 +34,11 @@ from .const import (
     EVENT_UPDATE,
     PLATFORMS,
     SERVICE_SEND_COMMAND,
+)
+from .protocol import (
+    allowed_actions,
+    merge_into,
+    registration_response,
 )
 
 _LOGGER = logging.getLogger(__name__)
