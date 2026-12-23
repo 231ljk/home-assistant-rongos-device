@@ -8,8 +8,8 @@
 | 路径 | 说明 |
 | --- | --- |
 | `custom_components/rongos_device/` | HA 自定义集成：webhook 上报、自动登记配对、传感器与命令按钮 |
-| `library/rongos_protocol/` | 独立协议库：画像规范化、类型识别、动作白名单、载荷校验（可单独发 PyPI） |
-| `tests/` | 协议库与集成流程 pytest 用例 |
+| `custom_components/rongos_device/protocol/` | 内联协议子包：画像规范化、类型识别、动作白名单、载荷校验（随集成安装，无外部 PyPI 依赖） |
+| `tests/` | 协议子包与集成流程 pytest 用例 |
 | `brand/rongos_device/` | 品牌图标与 logo（提交 home-assistant/brands 用） |
 | `RongOS-HA-TV/` | 电视端（Android TV / 海信 / 小米等）客户端源码 |
 | `RongOS-HA-Linux/` | Linux 桌面客户端源码 |
@@ -29,6 +29,7 @@
 ### 手动
 
 把 `custom_components/rongos_device/` 整个目录复制到 HA 配置目录的 `custom_components/` 下，重启即可。
+集成协议逻辑已内联在目录内，无需额外安装任何 Python 包。
 
 ## 客户端接入
 
@@ -45,9 +46,8 @@
 ## 开发
 
 ```bash
-pip install -e library   # 安装协议库
-pytest tests -q          # 跑测试
-ruff check .             # lint
+pytest tests -q   # 跑测试
+ruff check .     # lint
 ```
 
 CI 工作流：`.github/workflows/` 下 `hassfest.yml`（官方清单校验）、`hacs.yml`（HACS 收录校验）、`tests.yml`（测试 + lint）。
