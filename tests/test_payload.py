@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from rongos_protocol import (
+from protocol import (
     merge_into,
     normalize_profile,
     registration_response,
