@@ -27,16 +27,10 @@
    `/api/rongos/register` 自动登记设备画像，集成识别设备类型（电视 / 电脑 / 鸿蒙 / 无桌面主机），
    并把 webhookId 回写给客户端，全程不用手抄密钥。登录页的「设备接入密钥」仅作高级覆盖，留空即可。
 
-### 离线依赖说明（PyPI 发布前）
+### 依赖说明
 
-集成依赖协议库 `rongos-protocol`。包发布到 PyPI 之前，在 HA 运行环境里手动安装：
-
-```bash
-pip install rongos_protocol-0.1.0-py3-none-any.whl   # 随包附带的 wheel
-# 或从源码：pip install -e library
-```
-
-Docker / HAOS 环境可把 wheel 挂进容器后执行，或在 `config/deps` 下放置后由 HA 安装。
+协议逻辑（画像规范化、类型识别、动作白名单、载荷校验）已内联在集成目录的 `protocol/` 子包内，
+纯 Python、无第三方依赖，**安装本集成无需再额外安装任何 Python 包**，HAOS / Docker / 手动拷贝均适用。
 
 ## 自动配对接口（POST /api/rongos/register，需 Bearer access_token）
 
@@ -144,23 +138,20 @@ mobile_app 是官方 App 的注册通道，设备类型、能力集都是它说�
 rongos_device/
 ├── __init__.py        # webhook 注册、自动登记路由、命令服务
 ├── config_flow.py     # 配置流程（生成/填写接入密钥）
-├── const.py           # 实体元数据，动作表由协议库再导出
+├── const.py           # 实体元数据，动作表由内联协议子包再导出
 ├── button.py          # 命令按钮平台
 ├── sensor.py          # 上报传感器平台
-├── manifest.json       # 集成清单（依赖、iot_class、负责人）
-└── strings.json       # 流程文案
+├── manifest.json       # 集成清单（iot_class、负责人）
+├── strings.json       # 流程文案
+└── protocol/          # 内联协议子包：画像、类型识别、动作白名单、载荷校验
 ```
 
-设备画像、类型识别、动作白名单与载荷校验抽到独立协议库
-[`rongos-protocol`](../../../library)，纯 Python、无第三方依赖，可单独发 PyPI，
-各平台客户端与集成层共用同一套规则。
+设备画像、类型识别、动作白名单与载荷校验在 `protocol/` 子包内，纯 Python、无第三方依赖，
+随集成目录一并安装，不再单独打包发 PyPI。
 
 ## 开发与测试
 
 ```bash
-# 安装协议库（可编辑模式）
-pip install -e library
-
 # 跑测试 + lint
 pytest tests -q
 ruff check .
@@ -172,8 +163,8 @@ webhook/自动登记两条入口的合并与派发一致性。
 ## 收录进度对照
 
 - [x] `config_flow` 配置流程
-- [x] 独立协议库（不把业务逻辑写进集成）
+- [x] 协议内联子包（业务逻辑与 HA 适配分离，无外部包依赖）
 - [x] 类型注解 + 测试 + lint 工作流
 - [x] 设备/动作/传感器元数据集中定义
 - [ ] 进入 HACS 目录（发布正式 Release 后提目录 PR）
-- [ ] 进入 Home Assistant core（需真实用户群、独立 PyPI 发布、Bronze 质量等级，见官方贡献指南）
+- [ ] 进入 Home Assistant core（需真实用户群、Bronze 质量等级；若上游要求可再拆独立 PyPI 库，见官方贡献指南）
