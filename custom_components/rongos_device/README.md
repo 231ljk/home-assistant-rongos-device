@@ -1,8 +1,8 @@
 # RongOS Device —— Home Assistant 自定义集成
 
-[![Hassfest](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/hassfest.yml/badge.svg)](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/hassfest.yml)
-[![HACS](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/hacs.yml/badge.svg)](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/hacs.yml)
-[![Tests](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/tests.yml/badge.svg)](https://github.com/rongos/home-assistant-rongos-device/actions/workflows/tests.yml)
+[![Hassfest](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/hassfest.yml/badge.svg)](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/hassfest.yml)
+[![HACS](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/hacs.yml/badge.svg)](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/hacs.yml)
+[![Tests](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/tests.yml/badge.svg)](https://github.com/231ljk/home-assistant-rongos-device/actions/workflows/tests.yml)
 
 给电视、电脑、鸿蒙设备、无桌面主机用的接入集成。**每台设备是一个独立的 device**，不挤在 mobile_app 里。
 不需要 MQTT、不需要云、不需要改 HA 核心。

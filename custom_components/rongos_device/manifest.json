@@ -1,12 +1,12 @@
 {
   "domain": "rongos_device",
   "name": "RongOS Device",
-  "codeowners": ["@rongos"],
+  "codeowners": ["@231ljk"],
   "config_flow": true,
   "dependencies": ["webhook", "http"],
-  "documentation": "https://github.com/rongos/home-assistant-rongos-device#readme",
+  "documentation": "https://github.com/231ljk/home-assistant-rongos-device#readme",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/rongos/home-assistant-rongos-device/issues",
+  "issue_tracker": "https://github.com/231ljk/home-assistant-rongos-device/issues",
   "requirements": ["rongos-protocol==0.1.0"],
   "version": "1.0.0"
 }
