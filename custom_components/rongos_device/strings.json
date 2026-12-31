@@ -1,13 +1,6 @@
 {
   "config": {
-    "step": {
-      "user": {
-        "title": "RongOS 设备接入",
-        "description": "给你的电视、电脑、鸿蒙设备准备一个接入密钥。留空会自动生成。",
-        "data": { "webhook_id": "接入密钥（可留空）" }
-      }
-    },
-    "abort": { "already_configured": "已经添加过了" }
+    "abort": { "already_configured": "已经添加过了，无需重复接入。" }
   },
   "services": {
     "send_command": {
@@ -16,6 +9,16 @@
       "fields": {
         "device_id": { "name": "设备 ID" },
         "action": { "name": "动作" },
+        "data": { "name": "附加参数" }
+      }
+    },
+    "notify": {
+      "name": "发送通知",
+      "description": "向指定设备发送一条可自定义标题与正文的系统通知，可在自动化或脚本中调用。",
+      "fields": {
+        "device_id": { "name": "设备 ID" },
+        "title": { "name": "通知标题" },
+        "message": { "name": "通知内容" },
         "data": { "name": "附加参数" }
       }
     }

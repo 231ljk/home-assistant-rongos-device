@@ -1,22 +1,67 @@
 send_command:
-  name: 发送命令到融界设备
-  description: 向已配对的融界（RongOS）客户端设备下发一条命令，由客户端长连接订阅后执行。
+  name: 发送设备命令
+  description: 向指定的 RongOS 客户端设备下发一条命令，客户端长连接收到后执行。动作需在该设备类型允许的白名单内。
   fields:
     device_id:
       name: 设备 ID
-      description: 已配对设备的标识符（device_id）。
+      description: 要控制的设备标识，与客户端上报的 device_id 一致。
       required: true
+      example: tv-test-001
       selector:
         text:
     action:
       name: 动作
-      description: 允许的动作，例如 home、back、volume_up、volume_down、mute、power、screenshot、notify。
+      description: >-
+        要执行的动作，例如 home、back、volume_up、launch_app、play_music、play_url、
+        media_play、media_next、media_pause、media_stop、mic_start、mic_stop、
+        ring（远程响铃找设备）、ring_stop（停止响铃）、notify_sound（单次提示音）等。
       required: true
+      example: play_music
       selector:
         text:
     data:
-      name: 附加数据
-      description: 可选的命令附加载荷（键值对）。
+      name: 附加参数
+      description: >-
+        随命令附带的可选参数，键值对形式。播放指定歌曲时可带
+        title（歌名）、artist（歌手，可选）、source（音源，默认 kugou）；
+        play_url 可带 url（音频链接或 HA 媒体库相对路径）、title（曲目标注）、loop（是否循环）；
+        响铃 ring 可带 sound（ringtone/alarm/notification/url）、loop、duration（自动停止秒数）、url；
+        提示音 notify_sound 可带 sound（notification/ringtone/alarm/url）、url；
+        音量动作可带 level / volume。
       required: false
+      default: {}
+      selector:
+        object:
+
+notify:
+  name: 发送通知
+  description: 向指定的 RongOS 客户端设备发送一条可自定义标题与正文的系统通知，可在自动化或脚本中调用。
+  fields:
+    device_id:
+      name: 设备 ID
+      description: 要接收通知的设备标识，与客户端上报的 device_id 一致。
+      required: true
+      example: rongos-phone-92ce4257aded
+      selector:
+        text:
+    title:
+      name: 通知标题
+      description: 通知栏显示的标题，留空则使用默认标题。
+      required: false
+      default: 融界通知
+      selector:
+        text:
+    message:
+      name: 通知内容
+      description: 通知正文；留空时设备端仅显示标题。
+      required: false
+      example: 入户门已打开，请注意。
+      selector:
+        text:
+    data:
+      name: 附加参数
+      description: 随通知附带的可选参数，键值对形式。
+      required: false
+      default: {}
       selector:
         object:

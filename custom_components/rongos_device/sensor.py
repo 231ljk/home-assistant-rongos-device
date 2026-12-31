@@ -8,14 +8,14 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
-    StateType,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 
-from .const import DOMAIN, EVENT_NEW_DEVICE, EVENT_UPDATE, SENSOR_META
+from .const import DOMAIN, EVENT_ALL, EVENT_UPDATE, SENSOR_META
+from .protocol import is_online
 
 
 async def async_setup_entry(
@@ -40,7 +40,11 @@ async def async_setup_entry(
         if entities:
             async_add_entities(entities)
 
-    entry.async_on_unload(async_dispatcher_connect(hass, EVENT_NEW_DEVICE.format(device_id="*"), add_device))
+    # 任何设备入库或上报后都发全局事件；add_device 内部按 known 去重，
+    # 重复调用不会产生重复实体，后到的新传感器也会在此补建。
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, EVENT_ALL, add_device)
+    )
     add_device()
 
 
@@ -52,6 +56,7 @@ class RongOSSensor(SensorEntity):
         self._key = key
         self._meta = meta
         self._attr_unique_id = f"rongos_{device_id}_{key}"
+        self._attr_suggested_object_id = key
         self._remove = None
 
     async def async_added_to_hass(self) -> None:
@@ -84,7 +89,7 @@ class RongOSSensor(SensorEntity):
         )
 
     @property
-    def native_value(self) -> StateType:
+    def native_value(self) -> Any:
         value: Any = self._device.get("sensors", {}).get(self._key)
         if isinstance(value, dict):
             value = value.get("value")
@@ -105,10 +110,11 @@ class RongOSSensor(SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         value = self._device.get("sensors", {}).get(self._key)
+        attrs: dict[str, Any] = {"rongos_device_id": self._device_id}
         if isinstance(value, dict):
-            return {k: v for k, v in value.items() if k != "value"}
-        return None
+            attrs.update({k: v for k, v in value.items() if k != "value"})
+        return attrs
 
     @property
     def available(self) -> bool:
-        return bool(self._device.get("online"))
+        return is_online(self._device)
