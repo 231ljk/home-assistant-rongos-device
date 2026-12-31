@@ -20,11 +20,17 @@ def identify_device_type(data: dict, fallback: str | None = None) -> str:
 
     os_name = str(data.get("os") or data.get("platform") or "").lower()
     model = str(data.get("model") or "").lower()
+    name = str(data.get("name") or "").lower()
 
     if "harmony" in os_name or "harmony" in model:
         return "harmony"
     if "android" in os_name:
-        return "tv"
+        # 平板型号或名称常带 pad / tablet；电视/盒子常带 tv / box / leanback；其余安卓触屏兜底为手机
+        if any(k in model or k in name for k in ("pad", "tablet", "平板")):
+            return "tablet"
+        if any(k in model or k in name for k in ("tv", "box", "leanback", "tvbox")):
+            return "tv"
+        return "phone"
     if data.get("has_display"):
         return "pc"
     return "server"

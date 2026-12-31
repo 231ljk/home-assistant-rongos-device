@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
+from .constants import OFFLINE_AFTER_SECONDS
 from .identify import identify_device_type
 
 PROFILE_FIELDS = ("os", "arch", "ip", "app_version", "has_display")
+
+
+def is_online(device: dict[str, Any]) -> bool:
+    """按最近一次心跳时间戳判定在线；超时未上报即离线，实体置不可用。"""
+    last = device.get("last_seen")
+    if last is None:
+        return False
+    try:
+        return time.time() - float(last) <= OFFLINE_AFTER_SECONDS
+    except (TypeError, ValueError):
+        return False
 
 
 def normalize_profile(data: dict[str, Any], fallback: str | None = None) -> dict[str, Any]:
@@ -22,9 +35,12 @@ def normalize_profile(data: dict[str, Any], fallback: str | None = None) -> dict
         "model": data.get("model"),
         "manufacturer": data.get("manufacturer"),
         "sw_version": data.get("sw_version"),
-        "online": True,
+        "online": None,
         "last_seen": data.get("ts"),
         "sensors": data.get("sensors") if isinstance(data.get("sensors"), dict) else {},
+        "capabilities": data.get("capabilities")
+        if isinstance(data.get("capabilities"), dict)
+        else {"sensors": [], "actions": []},
     }
     profile["profile"] = {k: data.get(k) for k in PROFILE_FIELDS}
     return profile
@@ -46,7 +62,26 @@ def merge_into(store: dict[str, dict[str, Any]], data: dict[str, Any]) -> tuple[
     for key in ("name", "type", "model", "manufacturer", "sw_version", "online", "last_seen", "profile"):
         if profile.get(key) is not None:
             device[key] = profile[key]
-    device["sensors"].update(profile["sensors"])
+    # 传感器以本次上报为准整体替换：客户端关闭某上报项后，该键不再出现，
+    # 旧值随之清除，避免 HA 里残留已关闭的传感器。register 画像不带 sensors（空 dict），
+    # 此时沿用旧传感器，避免一次登记就清掉 webhook 已上报的状态。
+    new_sensors = profile["sensors"]
+    if new_sensors:
+        device["sensors"] = dict(new_sensors)
+    else:
+        device.setdefault("sensors", {})
+
+    # 能力清单：actions 以本次上报为准整体替换——客户端在某环境不再支持的动作
+    # 随之清除，避免集成侧残留点不动的按钮；capabilities.sensors 缺省回落旧值。
+    caps = profile.get("capabilities") or {}
+    old_caps = device.setdefault("capabilities", {"sensors": [], "actions": []})
+    reported_actions = caps.get("actions")
+    if reported_actions is not None:
+        old_caps["actions"] = list(dict.fromkeys(reported_actions))
+    reported_sensor_caps = caps.get("sensors")
+    if reported_sensor_caps is not None:
+        old_caps["sensors"] = list(dict.fromkeys(reported_sensor_caps))
+    device["capabilities"] = old_caps
     return device, is_new
 
 
